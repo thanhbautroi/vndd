@@ -30,3 +30,11 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Backend and image uploads
+
+Copy `.env.example` to `.env`, then configure `MONGODB_URI` and `IMGBB_API_KEY`.
+Keep `.env` private; the ImgBB API key is used by the backend and is never sent
+to the browser. Run the API with `npm run server` and the frontend with
+`npm run dev`. Images uploaded in Shortcut Access are hosted by ImgBB, and their
+URLs are saved in MongoDB.

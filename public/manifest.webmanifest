@@ -1,0 +1,17 @@
+{
+  "name": "VnID",
+  "short_name": "VnID",
+  "description": "VnID",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icon/logovneid.jpg",
+      "sizes": "240x240",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

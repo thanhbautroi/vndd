@@ -1192,6 +1192,13 @@ html, body, #root {
   display: none;
 }
 
+.image-upload-status {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
 @media (max-width: 360px) {
   .home-hero { padding-right: 12px; padding-left: 12px; }
   .identity-level { gap: 5px; padding: 6px 8px; font-size: 0.78rem; }

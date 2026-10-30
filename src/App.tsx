@@ -131,6 +131,8 @@ function ShortcutAccessScreen({
   onProfileChange: (updates: Partial<ShortcutProfile>) => void
 }) {
   const [editingField, setEditingField] = useState<'name' | 'loginNumber' | null>(null)
+  const [uploadingImage, setUploadingImage] = useState(false)
+  const [imageUploadError, setImageUploadError] = useState('')
   const imageInputRefs = useRef<Record<string, HTMLInputElement | null>>({})
 
   const imageFields: {
@@ -211,18 +213,54 @@ function ShortcutAccessScreen({
                   const file = event.target.files?.[0]
                   if (!file) return
 
+                  if (file.size > 24 * 1024 * 1024) {
+                    setImageUploadError('Ảnh không được vượt quá 24 MB.')
+                    event.target.value = ''
+                    return
+                  }
+
                   const reader = new FileReader()
-                  reader.onload = () => {
-                    onProfileChange({
-                      [field.key]: String(reader.result),
-                      [field.fileNameKey]: file.name,
-                    } as Partial<ShortcutProfile>)
+                  reader.onerror = () => {
+                    setImageUploadError('Không thể đọc ảnh đã chọn.')
+                    event.target.value = ''
+                  }
+                  reader.onload = async () => {
+                    setUploadingImage(true)
+                    setImageUploadError('')
+
+                    try {
+                      const response = await fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/api/images`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ image: reader.result }),
+                      })
+                      const result = await response.json() as { url?: string; error?: string }
+
+                      if (!response.ok || !result.url) {
+                        throw new Error(result.error || 'Không thể lưu ảnh lên ImgBB.')
+                      }
+
+                      onProfileChange({
+                        [field.key]: result.url,
+                        [field.fileNameKey]: file.name,
+                      } as Partial<ShortcutProfile>)
+                    } catch (error) {
+                      setImageUploadError(error instanceof Error ? error.message : 'Không thể lưu ảnh lên ImgBB.')
+                    } finally {
+                      setUploadingImage(false)
+                      event.target.value = ''
+                    }
                   }
                   reader.readAsDataURL(file)
                 }}
               />
             </div>
           ))}
+          {(uploadingImage || imageUploadError) && (
+            <p className="image-upload-status" role="status" aria-live="polite">
+              {uploadingImage ? 'Đang tải ảnh lên ImgBB...' : imageUploadError}
+            </p>
+          )}
         </main>
       </div>
     </div>
@@ -491,9 +529,61 @@ function App() {
   const [isHomeVisible, setIsHomeVisible] = useState(false)
   const [shortcutProfile, setShortcutProfile] = useState(initialShortcutProfile)
 
-  const updateShortcutProfile = (updates: Partial<ShortcutProfile>) => {
-    setShortcutProfile((current) => ({ ...current, ...updates }))
+  const saveProfile = async (profileToSave: ShortcutProfile) => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/api/profile`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profileToSave),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to save profile to MongoDB')
+      }
+
+      localStorage.setItem('vneid-profile', JSON.stringify(profileToSave))
+    } catch (error) {
+      console.error('Profile save failed:', error)
+      localStorage.setItem('vneid-profile', JSON.stringify(profileToSave))
+    }
   }
+
+  const updateShortcutProfile = (updates: Partial<ShortcutProfile>) => {
+    setShortcutProfile((current) => {
+      const nextProfile = { ...current, ...updates }
+      void saveProfile(nextProfile)
+      return nextProfile
+    })
+  }
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/api/profile`)
+        if (!response.ok) {
+          throw new Error('Failed to load profile from MongoDB')
+        }
+
+        const data = await response.json() as ShortcutProfile
+        if (data && Object.keys(data).length > 0) {
+          setShortcutProfile(data)
+          localStorage.setItem('vneid-profile', JSON.stringify(data))
+        }
+      } catch (error) {
+        console.error('Profile load failed:', error)
+        const savedProfile = localStorage.getItem('vneid-profile')
+        if (savedProfile) {
+          try {
+            setShortcutProfile(JSON.parse(savedProfile) as ShortcutProfile)
+          } catch {
+            setShortcutProfile(initialShortcutProfile)
+          }
+        }
+      }
+    }
+
+    void loadProfile()
+  }, [])
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
