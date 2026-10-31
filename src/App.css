@@ -172,7 +172,7 @@ html, body, #root {
 }
 
 .account-number {
-  font-size: 1.1rem;
+  font-size: 1rem;
   color: #111827;
   letter-spacing: 0.04em;
 }
@@ -264,6 +264,11 @@ html, body, #root {
   margin-top: 18px;
   cursor: pointer;
   box-shadow: 0 8px 18px rgba(200, 29, 29, 0.2);
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.8;
 }
 
 .secondary-links {
@@ -685,7 +690,7 @@ html, body, #root {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: banner-enter-from-left 650ms ease-in-out;
+  animation: banner-enter-from-right 650ms ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -694,8 +699,8 @@ html, body, #root {
   }
 }
 
-@keyframes banner-enter-from-left {
-  from { transform: translateX(-100%); }
+@keyframes banner-enter-from-right {
+  from { transform: translateX(100%); }
   to { transform: translateX(0); }
 }
 

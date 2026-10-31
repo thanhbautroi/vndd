@@ -531,6 +531,7 @@ function HomeScreen({
 function App() {
   const [isSplashVisible, setIsSplashVisible] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
+  const [isLoginLoading, setIsLoginLoading] = useState(false)
   const [isHomeVisible, setIsHomeVisible] = useState(false)
   const [shortcutProfile, setShortcutProfile] = useState(initialShortcutProfile)
   const [profileSyncError, setProfileSyncError] = useState('')
@@ -562,6 +563,15 @@ function App() {
         setProfileSyncError(error instanceof Error ? error.message : 'Không thể lưu hồ sơ dùng chung.')
       }
     })
+  }
+
+  const handleLogin = () => {
+    if (isLoginLoading) return
+
+    setIsLoginLoading(true)
+    window.setTimeout(() => {
+      setIsHomeVisible(true)
+    }, 2000)
   }
 
   useEffect(() => {
@@ -676,7 +686,14 @@ function App() {
             </button>
           </div>
 
-          <button type="button" className="primary-button" onClick={() => setIsHomeVisible(true)}>Đăng nhập</button>
+          <button
+            type="button"
+            className="primary-button"
+            onClick={handleLogin}
+            disabled={isLoginLoading}
+          >
+            {isLoginLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
+          </button>
 
           <div className="secondary-links">
             <button type="button" className="text-link">Quên mật khẩu</button>
