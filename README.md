@@ -37,4 +37,6 @@ Copy `.env.example` to `.env`, then configure `MONGODB_URI` and `IMGBB_API_KEY`.
 Keep `.env` private; the ImgBB API key is used by the backend and is never sent
 to the browser. Run the API with `npm run server` and the frontend with
 `npm run dev`. Images uploaded in Shortcut Access are hosted by ImgBB, and their
-URLs are saved in MongoDB.
+URLs and profile data are saved in MongoDB as the shared source of truth; the
+browser does not keep a local profile fallback. MongoDB must be available for
+profile changes to persist across browsers and devices.

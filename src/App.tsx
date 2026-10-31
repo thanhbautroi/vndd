@@ -125,10 +125,12 @@ function ShortcutAccessScreen({
   onBack,
   profile,
   onProfileChange,
+  profileSyncError,
 }: {
   onBack: () => void
   profile: ShortcutProfile
   onProfileChange: (updates: Partial<ShortcutProfile>) => void
+  profileSyncError: string
 }) {
   const [editingField, setEditingField] = useState<'name' | 'loginNumber' | null>(null)
   const [uploadingImage, setUploadingImage] = useState(false)
@@ -256,9 +258,9 @@ function ShortcutAccessScreen({
               />
             </div>
           ))}
-          {(uploadingImage || imageUploadError) && (
+          {(uploadingImage || imageUploadError || profileSyncError) && (
             <p className="image-upload-status" role="status" aria-live="polite">
-              {uploadingImage ? 'Đang tải ảnh lên ImgBB...' : imageUploadError}
+              {uploadingImage ? 'Đang tải ảnh lên ImgBB...' : imageUploadError || profileSyncError}
             </p>
           )}
         </main>
@@ -270,9 +272,11 @@ function ShortcutAccessScreen({
 function HomeScreen({
   profile,
   onProfileChange,
+  profileSyncError,
 }: {
   profile: ShortcutProfile
   onProfileChange: (updates: Partial<ShortcutProfile>) => void
+  profileSyncError: string
 }) {
   const [activeBannerIndex, setActiveBannerIndex] = useState(0)
   const [isPasscodeOpen, setIsPasscodeOpen] = useState(false)
@@ -342,6 +346,7 @@ function HomeScreen({
         onBack={() => setIsShortcutAccessOpen(false)}
         profile={profile}
         onProfileChange={onProfileChange}
+        profileSyncError={profileSyncError}
       />
     )
   }
@@ -528,31 +533,34 @@ function App() {
   const [showPassword, setShowPassword] = useState(false)
   const [isHomeVisible, setIsHomeVisible] = useState(false)
   const [shortcutProfile, setShortcutProfile] = useState(initialShortcutProfile)
+  const [profileSyncError, setProfileSyncError] = useState('')
+  const shortcutProfileRef = useRef(initialShortcutProfile)
+  const profileSaveQueue = useRef<Promise<void>>(Promise.resolve())
 
   const saveProfile = async (profileToSave: ShortcutProfile) => {
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/api/profile`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(profileToSave),
-      })
+    const response = await fetch(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/api/profile`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(profileToSave),
+    })
 
-      if (!response.ok) {
-        throw new Error('Failed to save profile to MongoDB')
-      }
-
-      localStorage.setItem('vneid-profile', JSON.stringify(profileToSave))
-    } catch (error) {
-      console.error('Profile save failed:', error)
-      localStorage.setItem('vneid-profile', JSON.stringify(profileToSave))
+    if (!response.ok) {
+      throw new Error('Máy chủ không thể lưu hồ sơ dùng chung.')
     }
   }
 
   const updateShortcutProfile = (updates: Partial<ShortcutProfile>) => {
-    setShortcutProfile((current) => {
-      const nextProfile = { ...current, ...updates }
-      void saveProfile(nextProfile)
-      return nextProfile
+    const nextProfile = { ...shortcutProfileRef.current, ...updates }
+    shortcutProfileRef.current = nextProfile
+    setShortcutProfile(nextProfile)
+    profileSaveQueue.current = profileSaveQueue.current.then(async () => {
+      try {
+        await saveProfile(nextProfile)
+        setProfileSyncError('')
+      } catch (error) {
+        console.error('Profile save failed:', error)
+        setProfileSyncError(error instanceof Error ? error.message : 'Không thể lưu hồ sơ dùng chung.')
+      }
     })
   }
 
@@ -566,19 +574,12 @@ function App() {
 
         const data = await response.json() as ShortcutProfile
         if (data && Object.keys(data).length > 0) {
+          shortcutProfileRef.current = data
           setShortcutProfile(data)
-          localStorage.setItem('vneid-profile', JSON.stringify(data))
         }
       } catch (error) {
         console.error('Profile load failed:', error)
-        const savedProfile = localStorage.getItem('vneid-profile')
-        if (savedProfile) {
-          try {
-            setShortcutProfile(JSON.parse(savedProfile) as ShortcutProfile)
-          } catch {
-            setShortcutProfile(initialShortcutProfile)
-          }
-        }
+        setProfileSyncError('Không thể tải hồ sơ dùng chung. Kiểm tra API và MongoDB.')
       }
     }
 
@@ -604,7 +605,13 @@ function App() {
   }
 
   if (isHomeVisible) {
-    return <HomeScreen profile={shortcutProfile} onProfileChange={updateShortcutProfile} />
+    return (
+      <HomeScreen
+        profile={shortcutProfile}
+        onProfileChange={updateShortcutProfile}
+        profileSyncError={profileSyncError}
+      />
+    )
   }
 
   return (
