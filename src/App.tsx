@@ -571,7 +571,7 @@ function App() {
     setIsLoginLoading(true)
     window.setTimeout(() => {
       setIsHomeVisible(true)
-    }, 2000)
+    }, 1000)
   }
 
   useEffect(() => {
