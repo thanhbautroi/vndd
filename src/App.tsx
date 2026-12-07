@@ -58,6 +58,8 @@ type ShortcutProfile = {
   backCardFileName: string
   electronicCardImage: string
   electronicCardFileName: string
+  citizenQrImage: string
+  citizenQrFileName: string
 }
 
 const initialShortcutProfile: ShortcutProfile = {
@@ -71,6 +73,8 @@ const initialShortcutProfile: ShortcutProfile = {
   backCardFileName: '',
   electronicCardImage: '',
   electronicCardFileName: '',
+  citizenQrImage: '',
+  citizenQrFileName: '',
 }
 
 function DashboardIcon({ name, className }: { name: DashboardIconName; className?: string }) {
@@ -226,14 +230,15 @@ function ShortcutAccessScreen({
   const imageInputRefs = useRef<Record<string, HTMLInputElement | null>>({})
 
   const imageFields: {
-    key: 'avatarImage' | 'frontCardImage' | 'backCardImage' | 'electronicCardImage'
-    fileNameKey: 'avatarFileName' | 'frontCardFileName' | 'backCardFileName' | 'electronicCardFileName'
+    key: 'avatarImage' | 'frontCardImage' | 'backCardImage' | 'electronicCardImage' | 'citizenQrImage'
+    fileNameKey: 'avatarFileName' | 'frontCardFileName' | 'backCardFileName' | 'electronicCardFileName' | 'citizenQrFileName'
     label: string
   }[] = [
     { key: 'avatarImage', fileNameKey: 'avatarFileName', label: 'chọn file upload ảnh avatar' },
     { key: 'frontCardImage', fileNameKey: 'frontCardFileName', label: 'chọn file upload ảnh xanh' },
     { key: 'backCardImage', fileNameKey: 'backCardFileName', label: 'chọn file upload ảnh đỏ' },
-    { key: 'electronicCardImage', fileNameKey: 'electronicCardFileName', label: 'chọn ảnh QR thẻ CCCD / Căn cước điện tử' },
+    { key: 'electronicCardImage', fileNameKey: 'electronicCardFileName', label: 'chọn ảnh Căn cước điện tử' },
+    { key: 'citizenQrImage', fileNameKey: 'citizenQrFileName', label: 'chọn ảnh QR thẻ CCCD' },
   ]
 
   return (
@@ -458,7 +463,7 @@ function HomeScreen({
     return (
       <CitizenQrScreen
         onClose={() => setIsCitizenQrOpen(false)}
-        image={profile.electronicCardImage}
+        image={profile.citizenQrImage}
       />
     )
   }
