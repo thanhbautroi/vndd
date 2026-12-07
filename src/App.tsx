@@ -81,6 +81,16 @@ function DashboardIcon({ name, className }: { name: DashboardIconName; className
   )
 }
 
+function ArrowCircleIcon() {
+  return (
+    <span aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 12h15m-6-6 6 6-6 6" />
+      </svg>
+    </span>
+  )
+}
+
 function IdentityCardScreen({
   onBack,
   onElectronicIdentity,
@@ -118,8 +128,8 @@ function IdentityCardScreen({
           </section>
 
           <div className="identity-card-links">
-            <button type="button" onClick={onElectronicIdentity}><span aria-hidden="true">→</span>Căn cước điện tử</button>
-            <button type="button"><span aria-hidden="true">→</span>Lịch sử cấp thẻ CC/CCCD/CMND</button>
+            <button type="button" onClick={onElectronicIdentity}><ArrowCircleIcon />Căn cước điện tử</button>
+            <button type="button"><ArrowCircleIcon />Lịch sử cấp thẻ CC/CCCD/CMND</button>
           </div>
         </main>
       </div>
@@ -157,9 +167,9 @@ function ElectronicIdentityScreen({
             <span>Cập nhật lần cuối</span>
             <time>08:43 07-07-2026</time>
           </div>
-          <button type="button"><span aria-hidden="true">→</span>Thẻ Căn cước công dân</button>
-          <button type="button"><span aria-hidden="true">→</span>Lịch sử cấp thẻ CC/CCCD/CMND</button>
-          <button type="button"><span aria-hidden="true">→</span>Lịch sử yêu cầu khóa/mở khóa Căn cước điện tử</button>
+          <button type="button"><ArrowCircleIcon />Thẻ Căn cước công dân</button>
+          <button type="button"><ArrowCircleIcon />Lịch sử cấp thẻ CC/CCCD/CMND</button>
+          <button type="button"><ArrowCircleIcon />Lịch sử yêu cầu khóa/mở khóa Căn cước điện tử</button>
         </footer>
       </div>
     </div>
@@ -554,7 +564,31 @@ function HomeScreen({
         </main>
 
         <nav className="home-bottom-nav" aria-label="Điều hướng chính">
-          <img src="/img/footer.jpg" alt="Điều hướng chính" />
+          <button type="button" className="home-bottom-item is-active" aria-current="page">
+            <svg className="home-bottom-icon home-bottom-home-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 10.5 9-7.5 9 7.5v9.2c0 .7-.6 1.3-1.3 1.3H4.3c-.7 0-1.3-.6-1.3-1.3z" />
+              <path className="home-bottom-home-door" d="M10 21v-6h4v6z" />
+            </svg>
+            <span>Trang chủ</span>
+          </button>
+          <button type="button" className="home-bottom-item">
+            <DashboardIcon name="wallet" className="home-bottom-icon" />
+            <span>Ví giấy tờ</span>
+          </button>
+          <button type="button" className="home-bottom-scan" aria-label="Quét mã">
+            <img className="home-bottom-scan-icon" src="/icon/footer-scan.png" alt="" />
+          </button>
+          <button type="button" className="home-bottom-item">
+            <DashboardIcon name="document" className="home-bottom-icon" />
+            <span>Tin tức</span>
+          </button>
+          <button type="button" className="home-bottom-item">
+            <svg className="home-bottom-icon home-bottom-settings-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4z" />
+              <circle cx="12" cy="12" r="2.2" />
+            </svg>
+            <span>Cài đặt</span>
+          </button>
         </nav>
 
         {isPasscodeOpen && (

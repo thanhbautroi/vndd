@@ -682,7 +682,7 @@ html, body, #root {
   aspect-ratio: 2.17 / 1;
   margin-top: 14px;
   border-radius: 10px;
-  background: #fff0c8;
+  background: transparent;
 }
 
 .banner-slide {
@@ -871,14 +871,75 @@ html, body, #root {
 .home-bottom-nav {
   position: relative;
   z-index: 2;
-  flex: 0 0 auto;
+  display: grid;
+  flex: 0 0 82px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #f0f0f0;
   background: #fff;
 }
 
-.home-bottom-nav img {
+.home-bottom-item,
+.home-bottom-scan {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.home-bottom-item {
+  height: 100%;
+  flex-direction: column;
+  gap: 4px;
+  color: #999;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.home-bottom-item.is-active {
+  color: #c91e2b;
+}
+
+.home-bottom-icon {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-bottom-home-icon {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.home-bottom-home-door {
+  fill: #fff;
+  stroke: #fff;
+}
+
+.home-bottom-scan {
+  width: 58px;
+  height: 58px;
+  justify-self: center;
+  border-radius: 0;
+  background: transparent;
+}
+
+.home-bottom-scan-icon {
   display: block;
-  width: 100%;
-  height: auto;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
 }
 
 .passcode-backdrop {
@@ -1131,8 +1192,18 @@ html, body, #root {
   border-radius: 50%;
   background: #cf202b;
   color: #fff;
-  font-size: 1.25rem;
   line-height: 1;
+}
+
+.identity-card-links button span svg,
+.electronic-id-footer button span svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .electronic-id-shell {
@@ -1267,7 +1338,6 @@ html, body, #root {
   border-radius: 50%;
   background: #cf202b;
   color: #fff;
-  font-size: 1.25rem;
   line-height: 1;
 }
 
