@@ -56,6 +56,8 @@ type ShortcutProfile = {
   frontCardFileName: string
   backCardImage: string
   backCardFileName: string
+  electronicCardImage: string
+  electronicCardFileName: string
 }
 
 const initialShortcutProfile: ShortcutProfile = {
@@ -67,6 +69,8 @@ const initialShortcutProfile: ShortcutProfile = {
   frontCardFileName: '',
   backCardImage: '',
   backCardFileName: '',
+  electronicCardImage: '',
+  electronicCardFileName: '',
 }
 
 function DashboardIcon({ name, className }: { name: DashboardIconName; className?: string }) {
@@ -79,10 +83,12 @@ function DashboardIcon({ name, className }: { name: DashboardIconName; className
 
 function IdentityCardScreen({
   onBack,
+  onElectronicIdentity,
   frontCardImage,
   backCardImage,
 }: {
   onBack: () => void
+  onElectronicIdentity: () => void
   frontCardImage: string
   backCardImage: string
 }) {
@@ -112,10 +118,49 @@ function IdentityCardScreen({
           </section>
 
           <div className="identity-card-links">
-            <button type="button"><span aria-hidden="true">→</span>Căn cước điện tử</button>
+            <button type="button" onClick={onElectronicIdentity}><span aria-hidden="true">→</span>Căn cước điện tử</button>
             <button type="button"><span aria-hidden="true">→</span>Lịch sử cấp thẻ CC/CCCD/CMND</button>
           </div>
         </main>
+      </div>
+    </div>
+  )
+}
+
+function ElectronicIdentityScreen({
+  onBack,
+  image,
+}: {
+  onBack: () => void
+  image: string
+}) {
+  return (
+    <div className="app-shell electronic-id-shell">
+      <div className="electronic-id-screen">
+        <header className="electronic-id-header">
+          <button type="button" aria-label="Quay lại" onClick={onBack}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+          </button>
+          <h1>Căn cước điện tử</h1>
+        </header>
+
+        <main className="electronic-id-image-area">
+          {image ? (
+            <img src={image} alt="Ảnh Căn cước điện tử" />
+          ) : (
+            <p>Ảnh sau này sẽ thêm từ trang lối tắt truy cập</p>
+          )}
+        </main>
+
+        <footer className="electronic-id-footer">
+          <div className="electronic-id-updated">
+            <span>Cập nhật lần cuối</span>
+            <time>08:43 07-07-2026</time>
+          </div>
+          <button type="button"><span aria-hidden="true">→</span>Thẻ Căn cước công dân</button>
+          <button type="button"><span aria-hidden="true">→</span>Lịch sử cấp thẻ CC/CCCD/CMND</button>
+          <button type="button"><span aria-hidden="true">→</span>Lịch sử yêu cầu khóa/mở khóa Căn cước điện tử</button>
+        </footer>
       </div>
     </div>
   )
@@ -138,13 +183,14 @@ function ShortcutAccessScreen({
   const imageInputRefs = useRef<Record<string, HTMLInputElement | null>>({})
 
   const imageFields: {
-    key: 'avatarImage' | 'frontCardImage' | 'backCardImage'
-    fileNameKey: 'avatarFileName' | 'frontCardFileName' | 'backCardFileName'
+    key: 'avatarImage' | 'frontCardImage' | 'backCardImage' | 'electronicCardImage'
+    fileNameKey: 'avatarFileName' | 'frontCardFileName' | 'backCardFileName' | 'electronicCardFileName'
     label: string
   }[] = [
     { key: 'avatarImage', fileNameKey: 'avatarFileName', label: 'chọn file upload ảnh avatar' },
     { key: 'frontCardImage', fileNameKey: 'frontCardFileName', label: 'chọn file upload ảnh xanh' },
     { key: 'backCardImage', fileNameKey: 'backCardFileName', label: 'chọn file upload ảnh đỏ' },
+    { key: 'electronicCardImage', fileNameKey: 'electronicCardFileName', label: 'chọn ảnh Căn cước điện tử' },
   ]
 
   return (
@@ -281,6 +327,7 @@ function HomeScreen({
   const [activeBannerIndex, setActiveBannerIndex] = useState(0)
   const [isPasscodeOpen, setIsPasscodeOpen] = useState(false)
   const [isIdentityCardOpen, setIsIdentityCardOpen] = useState(false)
+  const [isElectronicIdentityOpen, setIsElectronicIdentityOpen] = useState(false)
   const [isShortcutAccessOpen, setIsShortcutAccessOpen] = useState(false)
   const [passcode, setPasscode] = useState('')
   const [isPasscodeLoading, setIsPasscodeLoading] = useState(false)
@@ -354,10 +401,20 @@ function HomeScreen({
     { title: 'Người phụ thuộc', icon: 'dependents' },
   ]
 
+  if (isElectronicIdentityOpen) {
+    return (
+      <ElectronicIdentityScreen
+        onBack={() => setIsElectronicIdentityOpen(false)}
+        image={profile.electronicCardImage}
+      />
+    )
+  }
+
   if (isIdentityCardOpen) {
     return (
       <IdentityCardScreen
         onBack={() => setIsIdentityCardOpen(false)}
+        onElectronicIdentity={() => setIsElectronicIdentityOpen(true)}
         frontCardImage={profile.frontCardImage}
         backCardImage={profile.backCardImage}
       />

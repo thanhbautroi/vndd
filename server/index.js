@@ -21,6 +21,8 @@ const profileSchema = new mongoose.Schema(
     frontCardFileName: String,
     backCardImage: String,
     backCardFileName: String,
+    electronicCardImage: String,
+    electronicCardFileName: String,
   },
   { timestamps: true },
 )
@@ -36,6 +38,8 @@ const defaultProfile = {
   frontCardFileName: '',
   backCardImage: '',
   backCardFileName: '',
+  electronicCardImage: '',
+  electronicCardFileName: '',
 }
 
 async function connectDatabase() {

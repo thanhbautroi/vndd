@@ -1135,6 +1135,142 @@ html, body, #root {
   line-height: 1;
 }
 
+.electronic-id-shell {
+  align-items: flex-start;
+  background: #fff;
+}
+
+.electronic-id-screen {
+  display: flex;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  margin: 0 auto;
+  background: #fff;
+  color: #343236;
+}
+
+.electronic-id-header {
+  display: flex;
+  flex: 0 0 105px;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 0 18px 14px;
+  background: url('/img/bgrh.jpg') center top / 100% 175px no-repeat;
+}
+
+.electronic-id-header button {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #343236;
+}
+
+.electronic-id-header button svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.electronic-id-header h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.electronic-id-image-area {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 360px;
+  place-items: center;
+  overflow: hidden;
+  background: #d7d7d7;
+}
+
+.electronic-id-image-area img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.electronic-id-image-area p {
+  position: absolute;
+  right: 12%;
+  bottom: 38%;
+  left: 21%;
+  margin: 0;
+  color: #080808;
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.electronic-id-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 18px;
+  background: #fff;
+}
+
+.electronic-id-updated {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: 0.94rem;
+}
+
+.electronic-id-updated span {
+  color: #aaa;
+}
+
+.electronic-id-updated time {
+  color: #343236;
+  font-weight: 600;
+}
+
+.electronic-id-footer button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #343236;
+  font-size: 0.93rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.electronic-id-footer button span {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #cf202b;
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
 .shortcut-shell {
   align-items: flex-start;
   background: #d7d7d7;
