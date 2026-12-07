@@ -176,6 +176,39 @@ function ElectronicIdentityScreen({
   )
 }
 
+function CitizenQrScreen({
+  onClose,
+  image,
+}: {
+  onClose: () => void
+  image: string
+}) {
+  return (
+    <div className="app-shell citizen-qr-shell">
+      <div className="citizen-qr-screen">
+        <header className="citizen-qr-header">
+          <button type="button" aria-label="Đóng" onClick={onClose}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg>
+          </button>
+          <h1>QR code thẻ căn cước công dân</h1>
+        </header>
+
+        <main className="citizen-qr-content">
+          <div className="citizen-qr-frame">
+            <div className="citizen-qr-image">
+              {image ? (
+                <img src={image} alt="Ảnh QR thẻ căn cước công dân" />
+              ) : (
+                <p>Ảnh này sẽ được thay trong lối tắt truy cập</p>
+              )}
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}
+
 function ShortcutAccessScreen({
   onBack,
   profile,
@@ -200,7 +233,7 @@ function ShortcutAccessScreen({
     { key: 'avatarImage', fileNameKey: 'avatarFileName', label: 'chọn file upload ảnh avatar' },
     { key: 'frontCardImage', fileNameKey: 'frontCardFileName', label: 'chọn file upload ảnh xanh' },
     { key: 'backCardImage', fileNameKey: 'backCardFileName', label: 'chọn file upload ảnh đỏ' },
-    { key: 'electronicCardImage', fileNameKey: 'electronicCardFileName', label: 'chọn ảnh Căn cước điện tử' },
+    { key: 'electronicCardImage', fileNameKey: 'electronicCardFileName', label: 'chọn ảnh QR thẻ CCCD / Căn cước điện tử' },
   ]
 
   return (
@@ -338,6 +371,7 @@ function HomeScreen({
   const [isPasscodeOpen, setIsPasscodeOpen] = useState(false)
   const [isIdentityCardOpen, setIsIdentityCardOpen] = useState(false)
   const [isElectronicIdentityOpen, setIsElectronicIdentityOpen] = useState(false)
+  const [isCitizenQrOpen, setIsCitizenQrOpen] = useState(false)
   const [isShortcutAccessOpen, setIsShortcutAccessOpen] = useState(false)
   const [passcode, setPasscode] = useState('')
   const [isPasscodeLoading, setIsPasscodeLoading] = useState(false)
@@ -420,6 +454,15 @@ function HomeScreen({
     )
   }
 
+  if (isCitizenQrOpen) {
+    return (
+      <CitizenQrScreen
+        onClose={() => setIsCitizenQrOpen(false)}
+        image={profile.electronicCardImage}
+      />
+    )
+  }
+
   if (isIdentityCardOpen) {
     return (
       <IdentityCardScreen
@@ -467,7 +510,7 @@ function HomeScreen({
             <h1 className="home-brand">{profile.name || 'DÙNG VNeID'}</h1>
 
             <div className="home-quick-actions">
-              <button type="button" className="quick-action">
+              <button type="button" className="quick-action" onClick={() => setIsCitizenQrOpen(true)}>
                 <span className="mini-id-card"><img src="/icon/cccd.jpg" alt="" /></span>
                 <span>Mã QR<br />Thẻ CCCD</span>
               </button>
