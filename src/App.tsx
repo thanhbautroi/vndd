@@ -283,21 +283,40 @@ function HomeScreen({
   const [isIdentityCardOpen, setIsIdentityCardOpen] = useState(false)
   const [isShortcutAccessOpen, setIsShortcutAccessOpen] = useState(false)
   const [passcode, setPasscode] = useState('')
+  const [isPasscodeLoading, setIsPasscodeLoading] = useState(false)
+  const passcodeTransitionTimer = useRef<number | null>(null)
 
   useEffect(() => {
     const interval = window.setInterval(() => {
       setActiveBannerIndex((index) => (index + 1) % bannerImages.length)
     }, 3000)
 
-    return () => window.clearInterval(interval)
+    return () => {
+      window.clearInterval(interval)
+      if (passcodeTransitionTimer.current !== null) {
+        window.clearTimeout(passcodeTransitionTimer.current)
+      }
+    }
   }, [])
 
   const openPasscode = () => {
+    if (passcodeTransitionTimer.current !== null) {
+      window.clearTimeout(passcodeTransitionTimer.current)
+      passcodeTransitionTimer.current = null
+    }
     setPasscode('')
+    setIsPasscodeLoading(false)
     setIsPasscodeOpen(true)
   }
 
-  const closePasscode = () => setIsPasscodeOpen(false)
+  const closePasscode = () => {
+    if (passcodeTransitionTimer.current !== null) {
+      window.clearTimeout(passcodeTransitionTimer.current)
+      passcodeTransitionTimer.current = null
+    }
+    setIsPasscodeLoading(false)
+    setIsPasscodeOpen(false)
+  }
 
   const addPasscodeDigit = (digit: string) => {
     if (passcode.length >= 6) return
@@ -306,8 +325,13 @@ function HomeScreen({
     setPasscode(nextPasscode)
 
     if (nextPasscode.length === 6) {
-      setIsPasscodeOpen(false)
-      setIsIdentityCardOpen(true)
+      setIsPasscodeLoading(true)
+      passcodeTransitionTimer.current = window.setTimeout(() => {
+        passcodeTransitionTimer.current = null
+        setIsPasscodeLoading(false)
+        setIsPasscodeOpen(false)
+        setIsIdentityCardOpen(true)
+      }, 500)
     }
   }
 
@@ -477,50 +501,56 @@ function HomeScreen({
         </nav>
 
         {isPasscodeOpen && (
-          <div className="passcode-backdrop" onClick={closePasscode}>
-            <section
-              className="passcode-sheet"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="passcode-title"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <header className="passcode-header">
-                <h2 id="passcode-title">Nhập passcode</h2>
-                <button type="button" aria-label="Đóng" onClick={closePasscode}>×</button>
-              </header>
-
-              <div className="passcode-dots" aria-label={`Đã nhập ${passcode.length} trên 6 số`}>
-                {Array.from({ length: 6 }, (_, index) => (
-                  <span className={index < passcode.length ? 'passcode-dot is-filled' : 'passcode-dot'} key={index} />
-                ))}
+          <div className={`passcode-backdrop${isPasscodeLoading ? ' is-loading' : ''}`} onClick={closePasscode}>
+            {isPasscodeLoading ? (
+              <div className="passcode-loading" role="status" aria-label="Đang xác nhận passcode">
+                <span className="passcode-spinner" />
               </div>
+            ) : (
+              <section
+                className="passcode-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="passcode-title"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <header className="passcode-header">
+                  <h2 id="passcode-title">Nhập passcode</h2>
+                  <button type="button" aria-label="Đóng" onClick={closePasscode}>×</button>
+                </header>
 
-              <button type="button" className="forgot-passcode" onClick={() => setPasscode('')}>
-                Quên passcode
-              </button>
+                <div className="passcode-dots" aria-label={`Đã nhập ${passcode.length} trên 6 số`}>
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <span className={index < passcode.length ? 'passcode-dot is-filled' : 'passcode-dot'} key={index} />
+                  ))}
+                </div>
 
-              <div className="passcode-keypad">
-                {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'delete'].map((key, index) => {
-                  if (key === '') return <span className="passcode-key-empty" key={`empty-${index}`} />
-                  if (key === 'delete') {
-                    return (
-                      <button
-                        type="button"
-                        className="passcode-key passcode-delete"
-                        aria-label="Xóa số cuối"
-                        onClick={() => setPasscode((current) => current.slice(0, -1))}
-                        key={key}
-                      >
-                        ⌫
-                      </button>
-                    )
-                  }
+                <button type="button" className="forgot-passcode" onClick={() => setPasscode('')}>
+                  Quên passcode
+                </button>
 
-                  return <button type="button" className="passcode-key" onClick={() => addPasscodeDigit(key)} key={key}>{key}</button>
-                })}
-              </div>
-            </section>
+                <div className="passcode-keypad">
+                  {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'delete'].map((key, index) => {
+                    if (key === '') return <span className="passcode-key-empty" key={`empty-${index}`} />
+                    if (key === 'delete') {
+                      return (
+                        <button
+                          type="button"
+                          className="passcode-key passcode-delete"
+                          aria-label="Xóa số cuối"
+                          onClick={() => setPasscode((current) => current.slice(0, -1))}
+                          key={key}
+                        >
+                          ⌫
+                        </button>
+                      )
+                    }
+
+                    return <button type="button" className="passcode-key" onClick={() => addPasscodeDigit(key)} key={key}>{key}</button>
+                  })}
+                </div>
+              </section>
+            )}
           </div>
         )}
       </div>
